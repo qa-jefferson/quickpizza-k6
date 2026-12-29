@@ -1,0 +1,37 @@
+name: Testes de performance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # As máquinas do GitHub são compartilhadas e variam muito, então nenhuma meta de tempo vale aqui.
+  # Este job só confere se os roteiros continuam funcionando.
+  fumaca:
+    name: Roteiros e fumaça
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+
+      - run: npm run ambiente
+      - run: npm run fumaca:local
+
+      - name: Confere se o k6 aceita os outros testes
+        run: |
+          for teste in carga estresse pico resistencia; do
+            docker compose run --rm k6 inspect "testes/$teste.ts" > /dev/null
+          done

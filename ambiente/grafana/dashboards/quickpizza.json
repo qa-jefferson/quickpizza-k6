@@ -1,0 +1,326 @@
+{
+  "uid": "quickpizza",
+  "title": "QuickPizza: teste de performance",
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": {
+    "from": "now-10m",
+    "to": "now"
+  },
+  "schemaVersion": 41,
+  "tags": ["k6"],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Visitas por segundo",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(k6_iterations_total[20s]))",
+          "legendFormat": "concluídas"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(k6_dropped_iterations_total[20s]))",
+          "legendFormat": "descartadas"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Tempo de resposta (p95)",
+      "type": "timeseries",
+      "description": "A linha vermelha é a meta do pedido de pizza.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 500
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by(le, name) (rate(k6_http_req_duration_milliseconds_bucket{name=~\"entrar|pedir pizza|avaliar|listar avaliações\"}[20s])))",
+          "legendFormat": "{{name}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Requisições com erro",
+      "type": "timeseries",
+      "description": "A linha vermelha é a meta de 1%.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "line"
+            },
+            "axisSoftMax": 0.05
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.01
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(k6_http_reqs_total{expected_response=\"false\"}[20s])) / sum(rate(k6_http_reqs_total[20s])) or vector(0)",
+          "legendFormat": "erros"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "CPU da aplicação",
+      "type": "timeseries",
+      "description": "O limite normal é de 2 núcleos.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(process_cpu_seconds_total{job=\"quickpizza\"}[20s])",
+          "legendFormat": "núcleos em uso"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Tempo gasto no banco, por comando",
+      "type": "timeseries",
+      "description": "Segundos de banco gastos a cada segundo. Acima de 2, há mais trabalho do que núcleos.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(pg_stat_statements_seconds_total[20s]) * on(queryid) group_left(query) max by(queryid,query)(pg_stat_statements_query_id{query=~\"DELETE FROM .pizzas.*\"}))",
+          "legendFormat": "limpeza de pizzas"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(pg_stat_statements_seconds_total[20s]) * on(queryid) group_left(query) max by(queryid,query)(pg_stat_statements_query_id{query=~\"DELETE FROM .ratings.*\"}))",
+          "legendFormat": "limpeza de avaliações"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(rate(pg_stat_statements_seconds_total[20s]) * on(queryid) group_left(query) max by(queryid,query)(pg_stat_statements_query_id{query=~\"(SELECT|INSERT).*\",query!~\".*(pg_|setting).*\"}))",
+          "legendFormat": "todo o resto"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Conexões da aplicação com o banco",
+      "type": "timeseries",
+      "description": "Active são as que estão trabalhando; idle, as que estão paradas.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(state) (pg_stat_activity_count{datname=\"quickpizza\",state=~\"active|idle|idle in transaction\"})",
+          "legendFormat": "{{state}}"
+        }
+      ]
+    }
+  ]
+}

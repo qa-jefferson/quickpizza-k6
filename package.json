@@ -1,0 +1,37 @@
+{
+  "name": "quickpizza-k6",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Testes de performance do QuickPizza com k6 e TypeScript",
+  "type": "module",
+  "scripts": {
+    "fumaca": "k6 run -e BASE_URL=https://quickpizza.grafana.com testes/fumaca.ts",
+    "ambiente": "docker compose up -d --wait",
+    "ambiente:sem-limpeza": "docker compose --env-file ambiente/sem-limpeza.env up -d --wait",
+    "ambiente:mais-cpu": "docker compose --env-file ambiente/mais-cpu.env up -d --wait",
+    "ambiente:mais-cpu-banco": "docker compose --env-file ambiente/mais-cpu-banco.env up -d --wait",
+    "ambiente:desligar": "docker compose down",
+    "preparar": "docker compose exec -T banco psql -q -o /dev/null -v ON_ERROR_STOP=1 -U postgres -d quickpizza -f /massa.sql",
+    "fumaca:local": "docker compose run --rm k6 run testes/fumaca.ts",
+    "precarga": "npm run preparar",
+    "carga": "docker compose run --rm k6 run testes/carga.ts",
+    "preestresse": "npm run preparar",
+    "estresse": "docker compose run --rm k6 run testes/estresse.ts",
+    "prepico": "npm run preparar",
+    "pico": "docker compose run --rm k6 run testes/pico.ts",
+    "preresistencia": "npm run preparar",
+    "resistencia": "docker compose run --rm k6 run testes/resistencia.ts",
+    "comparar": "node comparar.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/k6": "^2.4.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}
